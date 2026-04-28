@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muhammad Nazmul Arefin — Editor</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --accent: #c8a96e;
+    --accent2: #e8c98e;
+    --text: #e8e4dc;
+    --muted: #5a5650;
+    --line: rgba(200,169,110,0.15);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Software Logo Style */
+  .software-logo {
+    width: 28px;
+    height: 28px;
+    margin-right: 12px;
+    vertical-align: middle;
+    object-fit: contain;
+  }
+  .hero-logo {
+    width: 20px;
+    height: 20px;
+    vertical-align: middle;
+    margin: 0 8px;
+  }
+  .skill-name {
+    display: flex;
+    align-items: center;
+  }
+
+  /* Custom Cursor */
+  .cursor {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 32px; height: 32px;
+    border: 1px solid rgba(200,169,110,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.4s ease, width 0.3s, height 0.3s;
+  }
+
+  /* Noise Texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* Nav */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    padding: 28px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    background: linear-gradient(to bottom, rgba(10,10,10,0.9), transparent);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    font-style: italic;
+  }
+  .nav-links {
+    display: flex; gap: 40px; list-style: none;
+  }
+  .nav-links a {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 0 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg-line {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: var(--line);
+  }
+  .hero-bg-line:nth-child(1) { left: 20%; }
+  .hero-bg-line:nth-child(2) { left: 60%; }
+  .hero-bg-line:nth-child(3) { right: 15%; }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 900px;
+  }
+  .hero-tag {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s ease forwards;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 40px; height: 1px;
+    background: var(--accent);
+  }
+  .hero-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.5rem, 8vw, 7rem);
+    font-weight: 300;
+    line-height: 1.0;
+    letter-spacing: -0.01em;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s ease forwards;
+  }
+  .hero-name em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .hero-sub {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    margin-bottom: 60px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s ease forwards;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    text-decoration: none;
+    border: 1px solid rgba(200,169,110,0.3);
+    padding: 16px 32px;
+    transition: all 0.3s;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s ease forwards;
+  }
+  .hero-cta:hover {
+    background: rgba(200,169,110,0.08);
+    border-color: var(--accent);
+    gap: 24px;
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 40px; right: 60px;
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    writing-mode: vertical-rl;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    opacity: 0;
+    animation: fadeUp 0.8s 1.2s ease forwards;
+  }
+  .hero-scroll::after {
+    content: '';
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, var(--muted), transparent);
+  }
+
+  /* Year badge */
+  .year-badge {
+    position: absolute;
+    top: 50%; right: 60px;
+    transform: translateY(-50%);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 10rem;
+    font-weight: 300;
+    color: rgba(200,169,110,0.04);
+    line-height: 1;
+    pointer-events: none;
+    letter-spacing: -0.05em;
+  }
+
+  /* About */
+  section {
+    padding: 120px 60px;
+    position: relative;
+  }
+  .section-label {
+    font-size: 0.55rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 60px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    max-width: 60px;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+  .about-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+    font-weight: 300;
+    line-height: 1.5;
+    letter-spacing: 0.01em;
+  }
+  .about-text em { color: var(--accent); font-style: italic; }
+
+  .about-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding-top: 8px;
+  }
+  .stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem;
+    font-weight: 300;
+    color: var(--accent);
+  }
+  .stat-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Skills */
+  .skills-section { background: var(--surface); }
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    margin-top: 60px;
+  }
+  @media (max-width: 900px) {
+    .skills-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .skill-card {
+    background: var(--bg);
+    padding: 48px 40px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s;
+  }
+  .skill-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 2px; height: 0;
+    background: var(--accent);
+    transition: height 0.4s ease;
+  }
+  .skill-card:hover::before { height: 100%; }
+  .skill-card:hover { transform: translateY(-4px); }
+
+  .skill-icon {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+  }
+  .skill-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 300;
+    margin-bottom: 16px;
+  }
+  .skill-desc {
+    font-size: 0.65rem;
+    line-height: 1.8;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+  .skill-tags {
+    margin-top: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tag {
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    padding: 5px 12px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* Works */
+  .works-list { margin-top: 60px; }
+  .work-item {
+    display: grid;
+    grid-template-columns: 80px 1fr auto;
+    align-items: center;
+    gap: 40px;
+    padding: 32px 0;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .work-item::before {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .work-item:hover::before { transform: scaleX(1); }
+  .work-item:hover .work-title { color: var(--accent); }
+
+  .work-num {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+  }
+  .work-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 300;
+    transition: color 0.3s;
+  }
+  .work-type {
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Services */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+    margin-top: 60px;
+  }
+  .service-card {
+    background: var(--surface);
+    padding: 48px;
+    position: relative;
+    transition: background 0.3s;
+  }
+  .service-card:hover { background: #161616; }
+  .service-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 4rem;
+    font-weight: 300;
+    color: rgba(200,169,110,0.08);
+    line-height: 1;
+    margin-bottom: 24px;
+  }
+  .service-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 300;
+    margin-bottom: 16px;
+  }
+  .service-desc {
+    font-size: 0.65rem;
+    line-height: 1.9;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  /* Contact */
+  .contact-section {
+    text-align: center;
+    padding: 140px 60px;
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+  }
+  .contact-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(200,169,110,0.04) 0%, transparent 70%);
+  }
+  .contact-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 24px;
+    position: relative;
+  }
+  .contact-title em { color: var(--accent); font-style: italic; }
+  .contact-sub {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    margin-bottom: 60px;
+    position: relative;
+  }
+  .contact-email {
+    display: inline-block;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    color: var(--accent);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid rgba(200,169,110,0.3);
+    padding-bottom: 4px;
+    transition: border-color 0.3s;
+    position: relative;
+  }
+  .contact-email:hover { border-color: var(--accent); }
+
+  /* Footer */
+  footer {
+    padding: 32px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--line);
+  }
+  footer span {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 24px 24px; }
+    .nav-links { display: none; }
+    section, .hero, .contact-section, footer { padding-left: 24px; padding-right: 24px; }
+    .about-grid, .skills-grid, .services-grid { grid-template-columns: 1fr; }
+    .work-item { grid-template-columns: 48px 1fr auto; gap: 16px; }
+    .hero-scroll { display: none; }
+    .year-badge { font-size: 5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <div class="nav-logo">M.N. Arefin</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#works">Works</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<section class="hero" id="home">
+  <div class="hero-bg-line"></div>
+  <div class="hero-bg-line"></div>
+  <div class="hero-bg-line"></div>
+  <div class="year-badge">1.5</div>
+
+  <div class="hero-content">
+    <div class="hero-tag">Graphic Design & Video Editor</div>
+    <h1 class="hero-name">
+      Muhammad<br>
+      Nazmul <em>Arefin</em>
+    </h1>
+    <p class="hero-sub">
+      <img src="after effects (2).jpg" class="hero-logo" alt=""> After Effects &nbsp;·&nbsp; 
+      <img src="premire pro.jpg" class="hero-logo" alt=""> Premiere Pro &nbsp;·&nbsp; 
+      <img src="audacity.jpg" class="hero-logo" alt=""> Audacity &nbsp;·&nbsp; 
+      <img src="photoshop.jpg" class="hero-logo" alt=""> Photoshop
+    </p>
+    <a href="#works" class="hero-cta">View Work →</a>
+  </div>
+
+  <div class="hero-scroll">Scroll</div>
+</section>
+
+<section id="about">
+  <div class="section-label">About Me</div>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      A passionate editor who crafts <em>visual stories</em> through the art of motion, sound & color — turning raw footage into <em>unforgettable experiences.</em>
+    </div>
+    <div class="about-stats reveal">
+      <div class="stat">
+        <span class="stat-num">1.5</span>
+        <span class="stat-label">Years Experience</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">4</span>
+        <span class="stat-label">Core Tools</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">∞</span>
+        <span class="stat-label">Creative Drive</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="skills-section" id="skills">
+  <div class="section-label">Core Skills</div>
+  <div class="skills-grid">
+
+    <div class="skill-card reveal">
+      <div class="skill-icon">01 — Motion</div>
+      <div class="skill-name">
+        <img src="after effects (2).jpg" class="software-logo" alt=""> After Effects
+      </div>
+      <div class="skill-desc">Creating immersive motion graphics, visual effects, and cinematic transitions that elevate every frame.</div>
+      <div class="skill-tags">
+        <span class="tag">Motion Graphics</span>
+        <span class="tag">VFX</span>
+        <span class="tag">Compositing</span>
+        <span class="tag">Titles</span>
+      </div>
+    </div>
+
+    <div class="skill-card reveal">
+      <div class="skill-icon">02 — Editing</div>
+      <div class="skill-name">
+        <img src="premire pro.jpg" class="software-logo" alt=""> Premiere Pro
+      </div>
+      <div class="skill-desc">Precision video editing, color grading, and storytelling with professional-grade workflow and efficiency.</div>
+      <div class="skill-tags">
+        <span class="tag">Video Editing</span>
+        <span class="tag">Color Grade</span>
+        <span class="tag">Multicam</span>
+        <span class="tag">Export</span>
+      </div>
+    </div>
+
+    <div class="skill-card reveal">
+      <div class="skill-icon">03 — Sound</div>
+      <div class="skill-name">
+        <img src="audacity.jpg" class="software-logo" alt=""> Audacity
+      </div>
+      <div class="skill-desc">Clean, professional audio production — noise removal, mixing, and sound design to complete the full experience.</div>
+      <div class="skill-tags">
+        <span class="tag">Audio Mixing</span>
+        <span class="tag">Noise Removal</span>
+        <span class="tag">Voice Clean</span>
+        <span class="tag">SFX</span>
+      </div>
+    </div>
+
+    <div class="skill-card reveal">
+      <div class="skill-icon">04 — Design</div>
+      <div class="skill-name">
+        <img src="photoshop.jpg" class="software-logo" alt=""> Photoshop
+      </div>
+      <div class="skill-desc">Photo retouching, thumbnail design, and visual compositing that make every image demand attention.</div>
+      <div class="skill-tags">
+        <span class="tag">Retouching</span>
+        <span class="tag">Thumbnails</span>
+        <span class="tag">Compositing</span>
+        <span class="tag">Photo Edit</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="works">
+  <div class="section-label">Selected Works</div>
+  <div class="works-list">
+    <div class="work-item reveal">
+      <span class="work-num">01</span>
+      <span class="work-title">Cinematic Showreel 2024</span>
+      <span class="work-type">Motion Reel</span>
+    </div>
+    <div class="work-item reveal">
+      <span class="work-num">02</span>
+      <span class="work-title">Brand Promo Video</span>
+      <span class="work-type">Commercial</span>
+    </div>
+    <div class="work-item reveal">
+      <span class="work-num">03</span>
+      <span class="work-title">Short Film Edit</span>
+      <span class="work-type">Narrative</span>
+    </div>
+    <div class="work-item reveal">
+      <span class="work-num">04</span>
+      <span class="work-title">Social Media Reels</span>
+      <span class="work-type">Content</span>
+    </div>
+    <div class="work-item reveal">
+      <span class="work-num">05</span>
+      <span class="work-title">Podcast Audio Production</span>
+      <span class="work-type">Audio</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="section-label">Services</div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-num">01</div>
+      <div class="service-title">Graphic Design</div>
+      <div class="service-desc">Professional visual assets, social media designs, and high-impact thumbnails to boost your brand identity.</div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-num">02</div>
+      <div class="service-title">Motion Graphics</div>
+      <div class="service-desc">Custom animations, intros, outros, lower thirds, and dynamic visual effects using After Effects.</div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-num">03</div>
+      <div class="service-title">Video Editing</div>
+      <div class="service-desc">Full-scale video editing for YouTube, films, ads, and social media content. From raw footage to polished final cut.</div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-num">04</div>
+      <div class="service-title">Audio Production</div>
+      <div class="service-desc">Voice cleanup, background noise removal, music mixing, and full audio mastering for crystal-clear sound.</div>
+    </div>
+  </div>
+</section>
+
+<section class="contact-section" id="contact">
+  <div class="contact-bg"></div>
+  <p class="section-label" style="justify-content:center;">Get In Touch</p>
+  <h2 class="contact-title reveal">Let's create<br>something <em>remarkable.</em></h2>
+  <p class="contact-sub reveal">Available for freelance projects & collaborations</p>
+  <a href="mailto:nazmulhasan22334455@gmail.com" class="contact-email reveal">nazmulhasan22334455@gmail.com</a>
+</section>
+
+<footer>
+  <span>© 2025 Muhammad Nazmul Arefin</span>
+  <span>Graphic Design & Video Editor</span>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx - 4 + 'px';
+    cursor.style.top = my - 4 + 'px';
+  });
+
+  function animateRing() {
+    rx += (mx - rx - 16) * 0.12;
+    ry += (my - ry - 16) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button, .work-item, .skill-card').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      ring.style.width = '56px';
+      ring.style.height = '56px';
+      ring.style.borderColor = 'rgba(200,169,110,0.7)';
+    });
+    el.addEventListener('mouseleave', () => {
+      ring.style.width = '32px';
+      ring.style.height = '32px';
+      ring.style.borderColor = 'rgba(200,169,110,0.4)';
+    });
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Smooth nav
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
